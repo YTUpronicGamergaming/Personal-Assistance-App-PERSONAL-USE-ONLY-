@@ -1,0 +1,46 @@
+﻿@inject NavigationManager Nav
+
+<aside class="sidebar">
+
+    @* ── Brand ── *@
+    <div class="sidebar-brand">
+        <span class="brand-logo">✈</span>
+        <span class="brand-name">StudyPilot</span>
+    </div>
+
+    @* ── Primary navigation ── *@
+    <nav class="sidebar-nav" aria-label="Main navigation">
+        <NavLink href="/" Match="NavLinkMatch.All" class="nav-item">
+            <span class="nav-icon">⊞</span>
+            <span class="nav-label">Dashboard</span>
+        </NavLink>
+
+        <NavLink href="/calendar" class="nav-item">
+            <span class="nav-icon">◫</span>
+            <span class="nav-label">Calendar</span>
+        </NavLink>
+
+        <NavLink href="/tasks" class="nav-item">
+            <span class="nav-icon">◻</span>
+            <span class="nav-label">Tasks</span>
+        </NavLink>
+
+        <NavLink href="/subjects" class="nav-item">
+            <span class="nav-icon">⊟</span>
+            <span class="nav-label">Subjects</span>
+        </NavLink>
+    </nav>
+
+    @* ── Settings link at the bottom of the sidebar ── *@
+    <div class="sidebar-footer">
+        <NavLink href="/settings" class="nav-item">
+            <span class="nav-icon">⚙</span>
+            <span class="nav-label">Settings</span>
+        </NavLink>
+    </div>
+
+</aside>
+
+@code {
+
+}

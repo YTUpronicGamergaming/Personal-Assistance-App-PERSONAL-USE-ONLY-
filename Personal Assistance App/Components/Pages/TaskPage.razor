@@ -1,0 +1,88 @@
+﻿@page "/tasks"
+@inject ITaskService TaskService
+
+<PageTitle>Tasks – StudyPilot</PageTitle>
+
+<div class="page-container">
+
+    @* ── Toolbar: filter tabs + search ── *@
+    <div class="page-toolbar">
+        <div class="filter-tabs" role="tablist" aria-label="Filter tasks">
+            <button class="filter-tab @(Filter == "all" ? "filter-tab--active" : "")"
+                    @onclick='() => SetFilter("all")' role="tab">
+                All
+            </button>
+            <button class="filter-tab @(Filter == "todo" ? "filter-tab--active" : "")"
+                    @onclick='() => SetFilter("todo")' role="tab">
+                To Do
+            </button>
+            <button class="filter-tab @(Filter == "done" ? "filter-tab--active" : "")"
+                    @onclick='() => SetFilter("done")' role="tab">
+                Done
+            </button>
+        </div>
+
+        <input type="search"
+               placeholder="Search tasks…"
+               class="search-input"
+               @bind="SearchQuery"
+               @bind:event="oninput"
+               aria-label="Search tasks" />
+    </div>
+
+    @* ── Task list ── *@
+    @if (FilteredTasks.Count == 0)
+    {
+        <EmptyState Icon="✅"
+                    Title="No tasks found"
+                    Subtitle="@(string.IsNullOrEmpty(SearchQuery) ? "Add a task to get started." : "Try a different search term.")" />
+    }
+    else
+    {
+        <div class="task-list">
+            @foreach (var t in FilteredTasks)
+            {
+                <TaskCard Item="t" OnToggle="HandleToggle" />
+            }
+        </div>
+    }
+
+    @* ── FAB — add new task ── *@
+    <button class="fab" title="Add task" aria-label="Add new task">＋</button>
+
+</div>
+
+@code {
+    private List<TaskItem> AllTasks { get; set; } = [];
+    private string Filter { get; set; } = "all";
+    private string SearchQuery { get; set; } = string.Empty;
+
+    private List<TaskItem> FilteredTasks => AllTasks
+        .Where(t =>
+        {
+            bool matchFilter = Filter switch
+            {
+                "todo" => !t.IsCompleted,
+                "done" => t.IsCompleted,
+                _ => true,
+            };
+            bool matchSearch = string.IsNullOrEmpty(SearchQuery)
+                || t.Title.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase)
+                || t.Description.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase);
+            return matchFilter && matchSearch;
+        })
+        .OrderBy(t => t.IsCompleted)
+        .ThenBy(t => t.DueDate)
+        .ToList();
+
+    protected override async Task OnInitializedAsync() =>
+        AllTasks = await TaskService.GetAllTasksAsync();
+
+    private async Task HandleToggle(Guid id)
+    {
+        await TaskService.ToggleTaskCompletionAsync(id);
+        AllTasks = await TaskService.GetAllTasksAsync();
+    }
+
+    private void SetFilter(string f) => Filter = f;
+}

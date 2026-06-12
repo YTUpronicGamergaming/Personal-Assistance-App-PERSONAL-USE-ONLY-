@@ -1,0 +1,230 @@
+﻿@page "/"
+@inject ITaskService TaskService
+@inject IEventService EventService
+@inject ISubjectService SubjectService
+@inject IUserPreferencesService PrefsService
+@inject ILogService LogService
+
+<PageTitle>Dashboard – StudyPilot</PageTitle>
+
+<div class="dashboard">
+
+    @* ── Greeting banner ── *@
+    <section class="greeting-section">
+        <h2 class="greeting-title">@Greeting, @UserName! 👋</h2>
+        <p class="greeting-date">@DateTime.Now.ToString("dddd, MMMM d, yyyy")</p>
+    </section>
+
+    @* ── Summary cards ── *@
+    <section class="dashboard-section" aria-label="Today's summary">
+        <div class="summary-row">
+            <DashboardCard Icon="📚" Label="Today's Classes" Count="@TodayClassCount" Subtitle="@ClassSubtitle" CssClass="dc--blue" />
+            <DashboardCard Icon="✅" Label="Upcoming Tasks" Count="@PendingTaskCount" Subtitle="@OverdueSubtitle" CssClass="dc--amber" />
+            <DashboardCard Icon="📅" Label="Upcoming Events" Count="@UpcomingEventCount" Subtitle="Next 7 days" CssClass="dc--violet" />
+        </div>
+    </section>
+
+    @* ── Up Next ── *@
+    <section class="dashboard-section" aria-label="Up next">
+        <h3 class="section-title">Up Next</h3>
+        <div class="next-row">
+            @if (NextClass is not null)
+            {
+                <NextItemCard CategoryLabel="NEXT CLASS"
+                              Title="@NextClass.Title"
+                              TimeLabel="@NextClass.Duration"
+                              Location="@NextClass.Location"
+                              TagLabel="@NextClass.Type.ToString()"
+                              TagColor="#3B4FC8"
+                              CssClass="nc--class" />
+            }
+            else
+            {
+                <div class="next-card nc--empty">
+                    <div class="next-card-badge">NEXT CLASS</div>
+                    <div class="nc-empty-msg">No more classes today 🎉</div>
+                </div>
+            }
+
+            @if (NextTask is not null)
+            {
+                <NextItemCard CategoryLabel="NEXT TASK"
+                              Title="@NextTask.Title"
+                              TimeLabel="@(NextTask.IsDueToday ? "Due today" : NextTask.DueDate.ToString("MMM d"))"
+                              TagLabel="@(NextTask.Priority + " priority")"
+                              TagColor="@PriorityColor(NextTask.Priority)"
+                              CssClass="nc--task" />
+            }
+            else
+            {
+                <div class="next-card nc--empty">
+                    <div class="next-card-badge">NEXT TASK</div>
+                    <div class="nc-empty-msg">All caught up! 🙌</div>
+                </div>
+            }
+
+            @if (NextEvent is not null)
+            {
+                <NextItemCard CategoryLabel="NEXT EVENT"
+                              Title="@NextEvent.Title"
+                              TimeLabel="@NextEvent.Duration"
+                              Location="@NextEvent.Location"
+                              TagLabel="@NextEvent.Type.ToString()"
+                              TagColor="#7C3AED"
+                              CssClass="nc--event" />
+            }
+            else
+            {
+                <div class="next-card nc--empty">
+                    <div class="next-card-badge">NEXT EVENT</div>
+                    <div class="nc-empty-msg">Nothing coming up 😌</div>
+                </div>
+            }
+        </div>
+    </section>
+
+    @* ── Quick Add ── *@
+    <section class="dashboard-section" aria-label="Quick add">
+        <h3 class="section-title">Quick Add</h3>
+        <div class="qa-row">
+            <QuickActionButton Icon="✅" Label="Task" OnClick="@GoToTasks" CssClass="qa--blue" />
+            <QuickActionButton Icon="📚" Label="Subject" OnClick="@GoToSubjects" CssClass="qa--green" />
+            <QuickActionButton Icon="📅" Label="Event" OnClick="@GoToCalendar" CssClass="qa--violet" />
+        </div>
+    </section>
+
+    @* ── Recent Tasks Preview ── *@
+    <section class="dashboard-section" aria-label="Recent tasks">
+        <div class="section-header-row">
+            <h3 class="section-title">Recent Tasks</h3>
+            <a href="/tasks" class="section-link">View all →</a>
+        </div>
+
+        @if (UpcomingTasks.Count == 0)
+        {
+            <EmptyState Icon="✅" Title="No pending tasks" Subtitle="You're all caught up!" />
+        }
+        else
+        {
+            <div class="task-list">
+                @foreach (var t in UpcomingTasks.Take(4))
+                {
+                    <TaskCard Item="t" OnToggle="@HandleToggle" />
+                }
+            </div>
+        }
+    </section>
+
+</div>
+
+@code {
+    // ── Data ──────────────────────────────────────────────────────────────
+    private List<TaskItem> UpcomingTasks { get; set; } = [];
+    private List<AppEvent> UpcomingEvents { get; set; } = [];
+    private List<Subject> TodaySubjects { get; set; } = [];
+    private string UserName { get; set; } = "Student";
+
+    // ── Derived counts ────────────────────────────────────────────────────
+    private int TodayClassCount => TodaySubjects.Count;
+    private int PendingTaskCount => UpcomingTasks.Count(t => !t.IsCompleted);
+    private int UpcomingEventCount => UpcomingEvents.Count;
+
+    private string ClassSubtitle => TodayClassCount switch
+    {
+        0 => "No classes today",
+        1 => "1 class today",
+        _ => $"{TodayClassCount} classes today",
+    };
+
+    private string OverdueSubtitle
+    {
+        get
+        {
+            var n = UpcomingTasks.Count(t => t.IsOverdue);
+            return n > 0 ? $"{n} overdue!" : "On track ✓";
+        }
+    }
+
+    // ── "Up Next" items ───────────────────────────────────────────────────
+    private AppEvent? NextClass => UpcomingEvents
+        .Where(e => e.Type == EventType.Class && e.StartTime > DateTime.Now)
+        .OrderBy(e => e.StartTime)
+        .FirstOrDefault();
+
+    private TaskItem? NextTask => UpcomingTasks
+        .Where(t => !t.IsCompleted)
+        .OrderBy(t => t.DueDate)
+        .FirstOrDefault();
+
+    private AppEvent? NextEvent => UpcomingEvents
+        .Where(e => e.StartTime > DateTime.Now)
+        .OrderBy(e => e.StartTime)
+        .FirstOrDefault();
+
+    // ── Time-based greeting ───────────────────────────────────────────────
+    private static string Greeting
+    {
+        get
+        {
+            var h = DateTime.Now.Hour;
+            return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+        }
+    }
+
+    // ── Lifecycle ─────────────────────────────────────────────────────────
+    protected override async Task OnInitializedAsync()
+    {
+        LogService.LogInfo("Dashboard.OnInitializedAsync starting", "Dashboard");
+
+        try
+        {
+            // Load all data sources in parallel — faster than sequential awaits
+            LogService.LogDebug("Starting parallel data load for tasks, events, subjects, and preferences", "Dashboard");
+
+            var taskResult = TaskService.GetUpcomingTasksAsync(10);
+            var eventResult = EventService.GetUpcomingEventsAsync(10);
+            var subjectResult = SubjectService.GetSubjectsWithClassTodayAsync();
+            var prefsResult = PrefsService.GetPreferencesAsync();
+
+            var upcomingTasks = await taskResult;
+            var upcomingEvents = await eventResult;
+            var subjects = await subjectResult;
+            var prefs = await prefsResult;
+
+            UpcomingTasks = upcomingTasks;
+            UpcomingEvents = upcomingEvents;
+            TodaySubjects = subjects;
+            UserName = prefs.DisplayName;
+
+            LogService.LogInfo(
+                $"Dashboard loaded successfully: {UpcomingTasks.Count} tasks, {UpcomingEvents.Count} events, {TodaySubjects.Count} subjects",
+                "Dashboard"
+            );
+        }
+        catch (Exception ex)
+        {
+            LogService.LogError("Dashboard.OnInitializedAsync failed", ex, "Dashboard");
+            throw;
+        }
+    }
+
+    private async Task HandleToggle(Guid id)
+    {
+        await TaskService.ToggleTaskCompletionAsync(id);
+        UpcomingTasks = await TaskService.GetUpcomingTasksAsync(10);
+    }
+
+    // ── Navigation helpers ────────────────────────────────────────────────
+    @inject NavigationManager Nav
+    private void GoToTasks() => Nav.NavigateTo("/tasks");
+    private void GoToSubjects() => Nav.NavigateTo("/subjects");
+    private void GoToCalendar() => Nav.NavigateTo("/calendar");
+
+    private static string PriorityColor(TaskPriority p) => p switch
+    {
+        TaskPriority.High => "#C0392B",
+        TaskPriority.Medium => "#D08000",
+        TaskPriority.Low => "#0D9E74",
+        _ => "#3B4FC8",
+    };
+}

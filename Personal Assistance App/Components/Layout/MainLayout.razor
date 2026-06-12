@@ -1,0 +1,99 @@
+﻿
+
+@inherits LayoutComponentBase
+@using Personal_Assistance_App.Components.Debug
+
+<div class="app-shell">
+
+    @* ── Sidebar navigation — visible on desktop (≥768 px) only ── *@
+    <NavMenu />
+
+    @* ── Main area: header + scrollable content ── *@
+    <div class="app-main">
+        <AppHeader OnDebugToggle="ToggleDebugModal" />
+        <main class="page-content">
+            @Body
+        </main>
+    </div>
+
+    @* ── Bottom navigation — visible on mobile only ── *@
+    <div class="bottom-nav-wrapper">
+        <BottomNav />
+    </div>
+
+    @* ── Debug Modal (separate window) ── *@
+    @if (IsDebugMode)
+    {
+        <DebugModal @ref="debugModal" IsVisible="showDebugModal" OnClose="CloseDebugModal" />
+    }
+
+</div>
+
+@code {
+    private DebugModal debugModal;
+    private bool showDebugModal = false;
+
+private bool IsDebugMode => true;
+
+    public void ToggleDebugModal()
+    {
+        showDebugModal = !showDebugModal;
+    }
+
+    private async Task CloseDebugModal()
+    {
+        showDebugModal = false;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--
+inherits LayoutComponentBase
+
+<div class="sidebar">
+    <a href="/">🏠 Dashboard</a>
+    <a href="/tasks">✔ Tasks</a>
+    <a href="/calendar">📅 Calendar</a>
+    <a href="/settings">⚙ Settings</a>
+</div>
+
+<div class="content">
+
+
+
+    <main>
+        @Body
+    </main>
+
+
+    
+</div>
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4">
+            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+-->

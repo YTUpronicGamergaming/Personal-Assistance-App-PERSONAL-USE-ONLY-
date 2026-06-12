@@ -1,0 +1,21 @@
+﻿@* Shown when a list has no items. Keeps the UI friendly rather than showing a blank screen. *@
+
+<div class="empty-state" role="status" aria-label="@Title">
+    <span class="empty-icon" aria-hidden="true">@Icon</span>
+    <p class="empty-title">@Title</p>
+    @if (!string.IsNullOrEmpty(Subtitle))
+    {
+        <p class="empty-subtitle">@Subtitle</p>
+    }
+    @if (ActionContent is not null)
+    {
+        <div class="empty-action">@ActionContent</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Icon { get; set; } = "📭";
+    [Parameter] public string Title { get; set; } = "Nothing here yet";
+    [Parameter] public string Subtitle { get; set; } = string.Empty;
+    [Parameter] public RenderFragment? ActionContent { get; set; }
+}

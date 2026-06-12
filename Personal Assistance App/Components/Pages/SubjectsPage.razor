@@ -1,0 +1,78 @@
+﻿@page "/subjects"
+@implements IDisposable
+@inject ISubjectService SubjectService
+@using Personal_Assistance_App.Components.Shared
+
+
+<PageTitle>Subjects – StudyPilot</PageTitle>
+
+<div class="page-container">
+
+    <div class="page-header-actions" style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="icon-btn" title="Refresh subjects" @onclick="RefreshSubjects">🔄</button>
+    </div>
+
+    @if (Subjects.Count == 0)
+    {
+        <EmptyState
+            Icon="📚"
+            Title="No subjects yet"
+            Subtitle="Subjects are managed through your timetable; use Tasks/Reminders for quick adds." />
+    }
+    else
+    {
+        <div class="subjects-grid">
+            @foreach (var s in Subjects)
+            {
+                <SubjectCard Subject="s" />
+            }
+        </div>
+    }
+
+</div>
+
+@code {
+    private List<Subject> Subjects { get; set; } = new();
+    private bool IsRefreshing { get; set; } = false;
+
+    [Inject] private Personal_Assistance_App.Services.Common.IRefreshService RefreshService { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        RefreshService.RefreshRequested += OnRefreshRequested;
+        Subjects = await SubjectService.GetAllSubjectsAsync();
+    }
+
+    public void Dispose()
+    {
+        RefreshService.RefreshRequested -= OnRefreshRequested;
+    }
+
+    private async void OnRefreshRequested()
+    {
+        await InvokeAsync(RefreshSubjects);
+    }
+
+    private async Task RefreshSubjects()
+    {
+        if (IsRefreshing) return;
+        IsRefreshing = true;
+        try
+        {
+            // Try syncing local changes to remote first
+            await SubjectService.SyncLocalToRemoteAsync();
+
+            // Then reload subjects from service (remote or local fallback)
+            Subjects = await SubjectService.GetAllSubjectsAsync();
+        }
+        catch (Exception ex)
+        {
+            // log via injected Debug modal or LogService if needed; swallow here
+        }
+        finally
+        {
+            IsRefreshing = false;
+            StateHasChanged();
+        }
+    }
+}

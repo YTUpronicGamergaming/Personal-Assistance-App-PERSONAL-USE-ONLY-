@@ -1,0 +1,99 @@
+﻿@inject NavigationManager Nav
+
+<header class="app-header">
+    <div class="header-left">
+        @* Page title — updates on every navigation *@
+        <h1 class="header-title">@PageTitle</h1>
+        @if (IsHomePage)
+        {
+            <p class="header-subtitle">@DateTime.Now.ToString("dddd, MMMM d")</p>
+        }
+    </div>
+
+    <div class="header-right">
+        @* Search — wire up later *@
+        <button class="icon-btn" title="Search" aria-label="Search">
+            <span aria-hidden="true">⌕</span>
+        </button>
+
+
+        @* Debug Logs (only in DEBUG build) *@
+        @if (ShowDebugButton)
+        {
+            <button @onclick="HandleDebugToggle" class="icon-btn" title="Debug Logs" aria-label="Toggle debug logs">
+                <span aria-hidden="true">🔍</span>
+            </button>
+        }
+
+        @* Settings — goes to the settings page *@
+        <a href="/settings" class="icon-btn" title="Settings" aria-label="Open settings">
+            <span aria-hidden="true">⚙</span>
+        </a>
+    </div>
+</header>
+
+@code {
+    [Parameter]
+    public EventCallback OnDebugToggle { get; set; }
+
+    [Inject]
+    private Personal_Assistance_App.Services.Common.IRefreshService RefreshService { get; set; } = default!;
+
+    [Inject]
+    private Personal_Assistance_App.Services.Logging.ILogService LogService { get; set; } = default!;
+
+#if DEBUG
+    private bool ShowDebugButton => true;
+#else
+    private bool ShowDebugButton => false;
+#endif
+
+    // Subscribe to navigation events so the title updates on every page change
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnNavChanged;
+    }
+
+    private void OnNavChanged(object? _, LocationChangedEventArgs __) =>
+        StateHasChanged();
+
+    public void Dispose() =>
+        Nav.LocationChanged -= OnNavChanged;
+
+    private bool IsHomePage
+    {
+        get
+        {
+            var path = new Uri(Nav.Uri).AbsolutePath.TrimEnd('/');
+            return path is "" or "/";
+        }
+    }
+
+    private string PageTitle
+    {
+        get
+        {
+            var path = new Uri(Nav.Uri).AbsolutePath.TrimEnd('/').ToLower();
+            return path switch
+            {
+                "/calendar" => "Calendar",
+                "/tasks" => "Tasks",
+                "/subjects" => "Subjects",
+                "/settings" => "Settings",
+                _ => "Dashboard",
+            };
+        }
+    }
+
+    private void HandleRefresh()
+    {
+        RefreshService.RequestRefresh();
+    }
+
+    private async Task HandleDebugToggle()
+    {
+        await OnDebugToggle.InvokeAsync();
+        StateHasChanged();
+    }
+}
+

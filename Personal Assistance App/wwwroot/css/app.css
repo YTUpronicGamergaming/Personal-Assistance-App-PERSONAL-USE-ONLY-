@@ -1,0 +1,1208 @@
+/* =====================================================================
+   StudyPilot · app.css
+   Aesthetic direction: "Collegiate Clarity"
+   - Warm parchment background (not cold gray)
+   - Sapphire blue primary
+   - Figtree typeface
+   ===================================================================== */
+
+
+/* ── 1. Design tokens ─────────────────────────────────────────────── */
+:root {
+    /* Brand */
+    --blue: #3B4FC8;
+    --blue-light: #6B7CF8;
+    --blue-bg: #EEF0FD;
+    --green: #0D9E74;
+    --green-bg: #E6F7F2;
+    --amber: #D08000;
+    --amber-bg: #FDF3DC;
+    --violet: #7C3AED;
+    --violet-bg: #F0EAFB;
+    --error: #C0392B;
+    --error-bg: #FDECEA;
+    --success: #0D9E74;
+    --success-bg: #E6F7F2;
+    --info: #3B4FC8;
+    --info-bg: #EEF0FD;
+    /* Neutral — Light mode */
+    --bg: #F5F4F0; /* warm parchment — not cold gray */
+    --surface: #FFFFFF;
+    --surface-2: #F0EFE9;
+    --border: #E4E2DA;
+    --text: #1C1B2E; /* deep blue-black */
+    --text-muted: #6B6A7D;
+    --text-subtle: #A9A8B8;
+    /* Spacing */
+    --s1: 4px;
+    --s2: 8px;
+    --s3: 12px;
+    --s4: 16px;
+    --s5: 20px;
+    --s6: 24px;
+    --s8: 32px;
+    --s10: 40px;
+    --s12: 48px;
+    /* Radii */
+    --r-sm: 6px;
+    --r-md: 10px;
+    --r-lg: 14px;
+    --r-xl: 20px;
+    --r-full: 9999px;
+    /* Shadows (blue-tinted for cohesion) */
+    --shadow-xs: 0 1px 2px rgba(28, 27, 46, 0.05);
+    --shadow-sm: 0 1px 4px rgba(28, 27, 46, 0.07), 0 1px 2px rgba(28, 27, 46, 0.04);
+    --shadow-md: 0 4px 12px rgba(59, 79, 200, 0.08), 0 2px 4px rgba(28, 27, 46, 0.06);
+    --shadow-lg: 0 8px 24px rgba(59, 79, 200, 0.12), 0 4px 8px rgba(28, 27, 46, 0.06);
+    /* Layout */
+    --header-h: 60px;
+    --sidebar-w: 224px;
+    --bottom-nav-h: 68px;
+}
+
+/* ── 2. Dark mode ─────────────────────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #111120;
+        --surface: #1C1B2E;
+        --surface-2: #252440;
+        --border: #2E2D4A;
+        --text: #EEEDF8;
+        --text-muted: #8E8DA6;
+        --text-subtle: #5A596E;
+        --shadow-sm: 0 1px 4px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+        --shadow-md: 0 4px 12px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.2);
+        --shadow-lg: 0 8px 24px rgba(0,0,0,0.4), 0 4px 8px rgba(0,0,0,0.2);
+    }
+}
+
+/* ── 3. Reset & base ──────────────────────────────────────────────── */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+    font-family: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+    color: var(--blue);
+    text-decoration: none;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+}
+
+input, textarea, select {
+    font: inherit;
+    color: inherit;
+}
+
+/* ── 4. App shell ─────────────────────────────────────────────────── */
+.app-shell {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.app-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0; /* prevent flex overflow */
+    overflow: hidden;
+}
+
+/* Scrollable page area */
+.page-content {
+    flex: 1;
+    overflow-y: auto;
+    /* Bottom padding prevents content from hiding under the bottom nav */
+    padding-bottom: calc(var(--bottom-nav-h) + var(--s4));
+}
+
+@media (min-width: 768px) {
+    .page-content {
+        padding-bottom: var(--s8);
+    }
+}
+
+/* ── 5. Sidebar (desktop ≥768 px) ─────────────────────────────────── */
+.sidebar {
+    display: none; /* hidden on mobile */
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    flex-direction: column;
+    padding: var(--s4) var(--s3);
+    flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+    .sidebar {
+        display: flex;
+    }
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    padding: var(--s4) var(--s3);
+    margin-bottom: var(--s6);
+}
+
+.brand-logo {
+    font-size: 22px;
+    background: var(--blue);
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.brand-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--blue);
+    letter-spacing: -0.3px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+}
+
+.sidebar-footer {
+    border-top: 1px solid var(--border);
+    padding-top: var(--s3);
+}
+
+/* Sidebar nav links */
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    padding: var(--s3) var(--s4);
+    border-radius: var(--r-md);
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+}
+
+    .nav-item:hover {
+        background: var(--surface-2);
+        color: var(--text);
+    }
+
+    .nav-item.active {
+        background: var(--blue-bg);
+        color: var(--blue);
+        font-weight: 600;
+    }
+
+.nav-icon {
+    font-size: 18px;
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.nav-label {
+    font-size: 14px;
+}
+
+/* ── 6. Bottom nav (mobile only) ──────────────────────────────────── */
+.bottom-nav-wrapper {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+}
+
+@media (min-width: 768px) {
+    .bottom-nav-wrapper {
+        display: none;
+    }
+}
+
+.bottom-nav {
+    display: flex;
+    height: var(--bottom-nav-h);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    /* Respect iPhone / notched-phone safe area */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: 3px;
+    color: var(--text-subtle);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 500;
+    padding: var(--s2) 0;
+    transition: color 0.15s;
+}
+
+    .bottom-nav-item.active,
+    .bottom-nav-item:hover {
+        color: var(--blue);
+    }
+
+        .bottom-nav-item.active .bnav-icon {
+            transform: scale(1.15);
+        }
+
+.bnav-icon {
+    font-size: 22px;
+    transition: transform 0.15s;
+}
+
+.bnav-label {
+    font-size: 11px;
+}
+
+/* ── 7. Header ────────────────────────────────────────────────────── */
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-h);
+    padding: 0 var(--s4);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.header-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.header-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+}
+
+.icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    font-size: 18px;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+}
+
+    .icon-btn:hover {
+        background: var(--border);
+        color: var(--text);
+    }
+
+/* ── 8. Dashboard page ────────────────────────────────────────────── */
+.dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s6);
+    padding: var(--s4);
+    max-width: 920px;
+    margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+    .dashboard {
+        padding: var(--s6);
+    }
+}
+
+/* Greeting */
+.greeting-section {
+    padding: var(--s2) 0;
+}
+
+.greeting-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+.greeting-date {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: var(--s1);
+}
+
+/* Dashboard section wrapper */
+.dashboard-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+}
+
+.section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.section-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.section-link {
+    font-size: 13px;
+    color: var(--blue);
+    font-weight: 500;
+}
+
+/* ── 9. Dashboard summary cards ───────────────────────────────────── */
+.summary-row {
+    display: flex;
+    gap: var(--s3);
+    overflow-x: auto;
+    padding-bottom: 2px; /* room for box-shadow */
+    scrollbar-width: none; /* hide scrollbar (Firefox) */
+}
+
+    .summary-row::-webkit-scrollbar {
+        display: none;
+    }
+
+.dashboard-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    padding: var(--s4) var(--s5);
+    min-width: 130px;
+    flex: 1;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--border); /* overridden by variant classes */
+}
+
+/* Card header row */
+.dc-header {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+}
+
+.dc-icon {
+    font-size: 16px;
+}
+
+.dc-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.dc-value {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text);
+}
+
+.dc-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* Color variants — top accent border */
+.dc--blue {
+    border-top-color: var(--blue);
+}
+
+.dc--amber {
+    border-top-color: var(--amber);
+}
+
+.dc--violet {
+    border-top-color: var(--violet);
+}
+
+/* ── 10. "Up Next" row ────────────────────────────────────────────── */
+.next-row {
+    display: flex;
+    gap: var(--s3);
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+}
+
+    .next-row::-webkit-scrollbar {
+        display: none;
+    }
+
+.next-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    padding: var(--s4);
+    min-width: 175px;
+    flex: 1;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+}
+
+/* Accent left border per type */
+.nc--class {
+    border-left: 3px solid var(--blue);
+}
+
+.nc--task {
+    border-left: 3px solid var(--amber);
+}
+
+.nc--event {
+    border-left: 3px solid var(--violet);
+}
+
+.nc--empty {
+    opacity: 0.55;
+    border-left: 3px solid var(--border);
+}
+
+.next-card-badge {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.next-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.next-card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.next-meta-item {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.next-card-tag {
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--r-full);
+    margin-top: var(--s1);
+}
+
+.nc-empty-msg {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: var(--s2) 0;
+}
+
+/* ── 11. Quick Action buttons ─────────────────────────────────────── */
+.qa-row {
+    display: flex;
+    gap: var(--s3);
+}
+
+.qa-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    padding: var(--s5) var(--s3);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
+    flex: 1;
+    font-weight: 600;
+    font-size: 13px;
+    transition: transform 0.12s, box-shadow 0.12s;
+}
+
+    .qa-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .qa-btn:active {
+        transform: translateY(0);
+    }
+
+.qa-icon {
+    font-size: 22px;
+}
+
+.qa-label {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.qa--blue {
+    background: var(--blue-bg);
+    color: var(--blue);
+    border-color: #C2C9F6;
+}
+
+.qa--green {
+    background: var(--green-bg);
+    color: var(--green);
+    border-color: #A8E5D4;
+}
+
+.qa--violet {
+    background: var(--violet-bg);
+    color: var(--violet);
+    border-color: #D4C1F8;
+}
+
+/* ── 12. Task list & Task card ────────────────────────────────────── */
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+}
+
+.task-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s3);
+    background: var(--surface);
+    border-radius: var(--r-md);
+    padding: var(--s3) var(--s4);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
+    transition: box-shadow 0.15s;
+}
+
+    .task-card:hover {
+        box-shadow: var(--shadow-sm);
+    }
+
+.task-card--done {
+    opacity: 0.6;
+}
+
+.task-card--overdue {
+    border-left: 3px solid var(--error);
+}
+
+/* Completion circle */
+.task-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    background: transparent;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+    .task-check:hover {
+        border-color: var(--blue);
+    }
+
+.task-check--done {
+    background: var(--success);
+    border-color: var(--success);
+}
+
+.task-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.task-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: var(--s1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.task-title--done {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    align-items: center;
+}
+
+/* ── 13. Tag chips ────────────────────────────────────────────────── */
+.tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--r-full);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.tag--success {
+    background: #D1FAE5;
+    color: #065F46;
+}
+
+.tag--warn {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.tag--error {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+.tag--info {
+    background: var(--blue-bg);
+    color: var(--blue);
+}
+
+.tag--muted {
+    background: var(--surface-2);
+    color: var(--text-muted);
+}
+
+@media (prefers-color-scheme: dark) {
+    .tag--success {
+        background: #064E3B;
+        color: #6EE7B7;
+    }
+
+    .tag--warn {
+        background: #78350F;
+        color: #FDE68A;
+    }
+
+    .tag--error {
+        background: #7F1D1D;
+        color: #FCA5A5;
+    }
+
+    .tag--info {
+        background: #1E2A6E;
+        color: var(--blue-light);
+    }
+}
+
+/* ── 14. Subject card ─────────────────────────────────────────────── */
+.subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--s4);
+    padding: var(--s4);
+}
+
+.subject-card {
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    padding: var(--s4);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.15s, transform 0.12s;
+}
+
+    .subject-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+    }
+
+.sc-header {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    margin-bottom: var(--s3);
+}
+
+.sc-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--r-sm);
+    flex-shrink: 0;
+}
+
+.sc-name {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.sc-code {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.sc-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sc-meta-item {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.sc-today {
+    display: inline-block;
+    margin-top: var(--s3);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: var(--r-full);
+}
+
+/* ── 15. Empty state ──────────────────────────────────────────────── */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--s12) var(--s4);
+    text-align: center;
+    gap: var(--s2);
+}
+
+.empty-icon {
+    font-size: 48px;
+    margin-bottom: var(--s2);
+}
+
+.empty-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.empty-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.empty-action {
+    margin-top: var(--s4);
+}
+/* ── 16. Page container (Calendar, Tasks, Subjects, Settings) ─────── */
+.page-container {
+padding: var(--s4);
+max-width: 920px;
+margin: 0 auto;
+position: relative;
+/* Ensures the FAB doesn't overlap last content item */
+min-height: 400px;
+}
+
+@media (min-width: 768px) {
+    .page-container {
+        padding: var(--s6);
+    }
+}
+/* ── 17. Floating Action Button ───────────────────────────────────── */
+.fab {
+    position: fixed;
+    bottom: calc(var(--bottom-nav-h) + var(--s4));
+    right: var(--s4);
+    width: 54px;
+    height: 54px;
+    border-radius: var(--r-full);
+    background: var(--blue);
+    color: white;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-lg);
+    z-index: 50;
+    transition: transform 0.12s, box-shadow 0.12s;
+}
+
+    .fab:hover {
+        transform: scale(1.08);
+    }
+
+    .fab:active {
+        transform: scale(0.96);
+    }
+
+@media (min-width: 768px) {
+    .fab {
+        bottom: var(--s6);
+        right: var(--s6);
+    }
+}
+/* ── 18. Tasks page toolbar ───────────────────────────────────────── */
+.page-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    margin-bottom: var(--s4);
+}
+
+.filter-tabs {
+    display: flex;
+    gap: var(--s2);
+}
+
+.filter-tab {
+    padding: var(--s2) var(--s4);
+    border-radius: var(--r-full);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: background 0.15s, color 0.15s;
+}
+
+    .filter-tab:hover {
+        background: var(--surface-2);
+        color: var(--text);
+    }
+
+.filter-tab--active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: white;
+}
+
+.search-input {
+    width: 100%;
+    padding: var(--s3) var(--s4);
+    border-radius: var(--r-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+    .search-input:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px rgba(59, 79, 200, 0.12);
+    }
+/* ── 19. Calendar page ────────────────────────────────────────────── */
+.placeholder-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 50vh;
+    text-align: center;
+    gap: var(--s3);
+}
+
+.placeholder-icon {
+    font-size: 52px;
+}
+
+.placeholder-hint {
+    font-size: 13px;
+    color: var(--text-muted);
+    max-width: 260px;
+}
+
+.event-preview-list {
+    margin-top: var(--s6);
+}
+
+.event-preview-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: var(--s4);
+    margin-bottom: var(--s2);
+}
+
+.event-preview-type {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.event-preview-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 4px 0;
+}
+
+.event-preview-time {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.event-preview-loc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+/* ── 20. Settings page ────────────────────────────────────────────── */
+.settings-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+}
+
+.settings-card {
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    padding: var(--s5);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-xs);
+}
+
+.settings-card--muted {
+    opacity: 0.65;
+    pointer-events: none;
+}
+
+.settings-card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: var(--s4);
+}
+
+.settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+}
+
+.settings-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+}
+
+.settings-item--row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
+}
+
+.settings-label {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.settings-hint {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.settings-input {
+    padding: var(--s3) var(--s4);
+    border-radius: var(--r-md);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+    .settings-input:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px rgba(59, 79, 200, 0.12);
+    }
+/* Toggle switch */
+.toggle {
+    display: inline-block;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+    .toggle input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+.toggle-track {
+    display: block;
+    width: 44px;
+    height: 24px;
+    background: var(--border);
+    border-radius: var(--r-full);
+    position: relative;
+    transition: background 0.2s;
+}
+
+.toggle input:checked ~ .toggle-track {
+    background: var(--blue);
+}
+
+.toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+.toggle input:checked ~ .toggle-track .toggle-thumb {
+    transform: translateX(20px);
+}
+/* Badges */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: var(--r-full);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge--soon {
+    background: var(--surface-2);
+    color: var(--text-muted);
+}
+/* Settings action row */
+.settings-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--s4);
+    margin-top: var(--s2);
+}
+
+.save-confirm {
+    font-size: 14px;
+    color: var(--success);
+    font-weight: 500;
+}
+/* ── 21. Buttons ──────────────────────────────────────────────────── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    padding: var(--s3) var(--s6);
+    border-radius: var(--r-md);
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+}
+
+.btn--primary {
+    background: var(--blue);
+    color: white;
+}
+
+    .btn--primary:hover {
+        opacity: 0.88;
+    }
+
+    .btn--primary:active {
+        transform: scale(0.97);
+    }
+/* ── 22. Not-found page ───────────────────────────────────────────── */
+.not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    text-align: center;
+    gap: var(--s3);
+}
+
+.not-found-icon {
+    font-size: 56px;
+}
+/* ── 23. Blazor error UI override ─────────────────────────────────── */
+#blazor-error-ui {
+    background: var(--error-bg);
+    color: var(--error);
+    border-top: 1px solid var(--error);
+    padding: var(--s3) var(--s4);
+    font-size: 13px;
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        float: right;
+        cursor: pointer;
+    }

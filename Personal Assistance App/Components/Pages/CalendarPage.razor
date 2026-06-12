@@ -1,0 +1,42 @@
+﻿@page "/calendar"
+@inject IEventService EventService
+
+<PageTitle>Calendar – StudyPilot</PageTitle>
+
+<div class="page-container">
+
+    @* Placeholder — replace with a real calendar grid later *@
+    <div class="placeholder-page">
+        <span class="placeholder-icon" aria-hidden="true">📅</span>
+        <h2>Calendar</h2>
+        <p class="placeholder-hint">Month view, week view, and Google Calendar sync coming soon.</p>
+    </div>
+
+    @* Preview of upcoming events while the calendar view is built *@
+    @if (Events.Count > 0)
+    {
+        <div class="event-preview-list">
+            <h3 class="section-title" style="padding: 0 var(--s4) var(--s3);">Upcoming Events</h3>
+            @foreach (var ev in Events)
+            {
+                <div class="event-preview-item">
+                    <div class="event-preview-type">@ev.Type.ToString().ToUpper()</div>
+                    <div class="event-preview-title">@ev.Title</div>
+                    <div class="event-preview-time">@ev.StartTime.ToString("ddd, MMM d · h:mm tt")</div>
+                    @if (!string.IsNullOrEmpty(ev.Location))
+                    {
+                        <div class="event-preview-loc">📍 @ev.Location</div>
+                    }
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+@code {
+    private List<AppEvent> Events { get; set; } = [];
+
+    protected override async Task OnInitializedAsync() =>
+        Events = await EventService.GetUpcomingEventsAsync(10);
+}

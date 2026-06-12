@@ -1,0 +1,13 @@
+﻿@* A large, easy-to-tap action button for the "Quick Add" row. *@
+
+<button class="qa-btn @CssClass" @onclick="OnClick" title="@Label">
+    <span class="qa-icon" aria-hidden="true">@Icon</span>
+    <span class="qa-label">@Label</span>
+</button>
+
+@code {
+    [Parameter] public string Icon { get; set; } = "+";
+    [Parameter] public string Label { get; set; } = "Add";
+    [Parameter] public string CssClass { get; set; } = string.Empty;
+    [Parameter] public EventCallback OnClick { get; set; }
+}

@@ -1,0 +1,36 @@
+﻿@* Shows the next upcoming class, task, or event. *@
+
+<div class="next-card @CssClass">
+    <div class="next-card-badge">@CategoryLabel</div>
+    <div class="next-card-title">@Title</div>
+
+    <div class="next-card-meta">
+        @if (!string.IsNullOrEmpty(TimeLabel))
+        {
+            <span class="next-meta-item">🕐 @TimeLabel</span>
+        }
+        @if (!string.IsNullOrEmpty(Location))
+        {
+            <span class="next-meta-item">📍 @Location</span>
+        }
+    </div>
+
+    @if (!string.IsNullOrEmpty(TagLabel))
+    {
+        @* Inline style needed because the color comes from data (subject color, priority) *@
+        <span class="next-card-tag"
+              style="background: @(TagColor)22; color: @TagColor; border: 1px solid @(TagColor)44;">
+            @TagLabel
+        </span>
+    }
+</div>
+
+@code {
+    [Parameter] public string CategoryLabel { get; set; } = "NEXT";
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string TimeLabel { get; set; } = string.Empty;
+    [Parameter] public string Location { get; set; } = string.Empty;
+    [Parameter] public string TagLabel { get; set; } = string.Empty;
+    [Parameter] public string TagColor { get; set; } = "#3B4FC8";
+    [Parameter] public string CssClass { get; set; } = string.Empty;
+}

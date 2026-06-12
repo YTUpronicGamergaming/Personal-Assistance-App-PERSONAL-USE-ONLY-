@@ -1,0 +1,34 @@
+﻿@* A color-coded subject card showing name, code, professor, and room. *@
+
+<div class="subject-card" style="border-left: 4px solid @Subject.Color;">
+    <div class="sc-header">
+        <div class="sc-dot" style="background: @Subject.Color;" aria-hidden="true"></div>
+        <div>
+            <div class="sc-name">@Subject.Name</div>
+            <div class="sc-code">@Subject.Code</div>
+        </div>
+    </div>
+
+    <div class="sc-meta">
+        @if (!string.IsNullOrEmpty(Subject.TeacherName) || !string.IsNullOrEmpty(Subject.Professor))
+            {
+                <span class="sc-meta-item">👤 @(string.IsNullOrEmpty(Subject.TeacherName) ? Subject.Professor : Subject.TeacherName)</span>
+            }
+        @if (!string.IsNullOrEmpty(Subject.Room))
+        {
+            <span class="sc-meta-item">📍 @Subject.Room</span>
+        }
+    </div>
+
+    @if (Subject.HasClassToday)
+    {
+        <div class="sc-today"
+             style="color: @Subject.Color; background: @(Subject.Color)1A; border: 1px solid @(Subject.Color)33;">
+            Class today
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Subject Subject { get; set; } = default!;
+}

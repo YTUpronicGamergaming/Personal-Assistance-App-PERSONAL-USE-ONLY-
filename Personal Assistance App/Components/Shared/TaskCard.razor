@@ -1,0 +1,61 @@
+﻿@* A single task row with a completion toggle, priority tag, and due-date badge. *@
+
+<div class="task-card
+    @(Item.IsCompleted ? "task-card--done" : "")
+    @(Item.IsOverdue ? "task-card--overdue" : "")">
+
+    @* Completion checkbox *@
+    <button class="task-check @(Item.IsCompleted ? "task-check--done" : "")"
+            @onclick="() => OnToggle.InvokeAsync(Item.Id)"
+            title="@(Item.IsCompleted ? "Mark incomplete" : "Mark complete")"
+            aria-label="@(Item.IsCompleted ? "Mark as incomplete" : "Mark as complete")">
+        @if (Item.IsCompleted)
+        {
+            <span>✓</span>
+        }
+    </button>
+
+    @* Task content *@
+    <div class="task-body">
+        <div class="task-title @(Item.IsCompleted ? "task-title--done" : "")">
+            @Item.Title
+        </div>
+
+        <div class="task-meta">
+            @* Due-date status badge *@
+            @if (Item.IsDueToday)
+            {
+                <span class="tag tag--warn">Due today</span>
+            }
+            else if (Item.IsOverdue)
+            {
+                <span class="tag tag--error">Overdue</span>
+            }
+            else if (Item.IsDueSoon)
+            {
+                <span class="tag tag--info">Due soon</span>
+            }
+            else
+            {
+                <span class="tag tag--muted">@Item.DueDate.ToString("MMM d")</span>
+            }
+
+            @* Priority badge *@
+            <span class="tag @PriorityClass">@Item.Priority</span>
+        </div>
+    </div>
+</div>
+
+@code {
+    // Use "Item" instead of "Task" to avoid confusion with System.Threading.Tasks.Task
+    [Parameter, EditorRequired] public TaskItem Item { get; set; } = default!;
+    [Parameter] public EventCallback<Guid> OnToggle { get; set; }
+
+    private string PriorityClass => Item.Priority switch
+    {
+        TaskPriority.High => "tag--error",
+        TaskPriority.Medium => "tag--warn",
+        TaskPriority.Low => "tag--success",
+        _ => "tag--muted",
+    };
+}
